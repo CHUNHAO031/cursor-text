@@ -1,0 +1,536 @@
+/* 鼠标宇宙：基础布局与图层控制（无摄像头） */
+
+html,
+body {
+  margin: 0;
+  padding: 0;
+  height: 100%;
+}
+
+body {
+  background: radial-gradient(circle at 10% 0%, #0f172a 0, #020617 40%, #000 100%);
+  overflow: hidden;
+}
+
+#universe-canvas {
+  position: fixed;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  display: block;
+  z-index: 0;
+  pointer-events: auto; /* 确保画布能接收点击/拖拽/滚轮 */
+}
+
+/* 不占位、不参与点击检测，仅作为固定面板的容器，避免挡住画布 */
+.app-shell {
+  position: relative;
+  z-index: 10;
+  width: 0;
+  height: 0;
+  min-height: 0;
+  overflow: visible;
+  pointer-events: none;
+}
+
+/* Hero 区：固定左上角显示，置于最上层避免被模式条等挡住，仅 CTA 可点 */
+.hero-section {
+  position: fixed;
+  top: 0;
+  left: 0;
+  z-index: 25;
+  pointer-events: none;
+  padding: clamp(2rem, 5vw, 4rem);
+  max-width: 42rem;
+}
+
+.hero-section a,
+.hero-section button {
+  pointer-events: auto;
+}
+
+.hero-content {
+  color: #e2e8f0;
+  text-shadow: 0 1px 2px rgba(0, 0, 0, 0.5);
+}
+
+.hero-eyebrow {
+  font-family: "Syne", sans-serif;
+  font-size: 0.875rem;
+  font-weight: 600;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  color: #94a3b8;
+  margin: 0 0 0.5rem 0;
+}
+
+.hero-title {
+  font-family: "Syne", sans-serif;
+  font-size: clamp(1.75rem, 4vw, 2.5rem);
+  font-weight: 800;
+  margin: 0 0 0.75rem 0;
+  color: #f8fafc;
+}
+
+.hero-subtitle {
+  font-family: "Noto Sans SC", sans-serif;
+  font-size: 0.95rem;
+  font-weight: 300;
+  line-height: 1.6;
+  color: #cbd5e1;
+  margin: 0 0 1.5rem 0;
+}
+
+.hero-cta {
+  display: inline-block;
+  font-family: "Syne", sans-serif;
+  font-weight: 600;
+  font-size: 0.9rem;
+  padding: 0.6rem 1.25rem;
+  color: #0f172a;
+  background: linear-gradient(135deg, #38bdf8, #8b5cf6);
+  border-radius: 9999px;
+  text-decoration: none;
+  transition: opacity 0.2s, transform 0.2s;
+}
+
+.hero-cta:hover {
+  opacity: 0.95;
+  transform: scale(1.02);
+}
+
+/* 底部提示条 */
+.bottom-bar {
+  position: fixed;
+  bottom: 0;
+  left: 0;
+  right: 0;
+  z-index: 10;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 0.6rem 1.25rem;
+  pointer-events: none;
+}
+
+.gesture-label {
+  font-family: "Noto Sans SC", sans-serif;
+  font-size: 0.8rem;
+  font-weight: 400;
+  color: #94a3b8;
+}
+
+.fps-label {
+  font-family: "Syne", monospace;
+  font-size: 0.75rem;
+  color: #64748b;
+}
+
+/* ========== 导入：鼠标宇宙完整界面面板 ========== */
+
+/* 模式指示器 */
+.mode-indicator {
+  position: fixed;
+  top: 1rem;
+  left: 50%;
+  transform: translateX(-50%);
+  z-index: 20;
+  display: flex;
+  gap: 0.25rem;
+  padding: 0.35rem 0.5rem;
+  background: rgba(15, 23, 42, 0.85);
+  border-radius: 9999px;
+  border: 1px solid rgba(148, 163, 184, 0.2);
+  pointer-events: auto;
+}
+
+.mode-indicator .mode {
+  display: flex;
+  align-items: center;
+  gap: 0.4rem;
+  padding: 0.4rem 0.75rem;
+  border-radius: 9999px;
+  font-family: "Noto Sans SC", sans-serif;
+  font-size: 0.8rem;
+  color: #94a3b8;
+  cursor: pointer;
+  transition: background 0.2s, color 0.2s;
+}
+
+.mode-indicator .mode:hover {
+  color: #e2e8f0;
+  background: rgba(148, 163, 184, 0.15);
+}
+
+.mode-indicator .mode.active {
+  color: #0f172a;
+  background: linear-gradient(135deg, #38bdf8, #8b5cf6);
+}
+
+.mode-indicator .mode i {
+  font-size: 0.9rem;
+}
+
+/* 工具面板 */
+.tool-panel {
+  position: fixed;
+  left: 1rem;
+  top: 50%;
+  transform: translateY(-50%);
+  z-index: 20;
+  width: 11rem;
+  padding: 1rem;
+  background: rgba(15, 23, 42, 0.9);
+  border-radius: 12px;
+  border: 1px solid rgba(148, 163, 184, 0.2);
+  pointer-events: auto;
+}
+
+.tool-panel .tool-section {
+  margin-bottom: 1rem;
+}
+
+.tool-panel .tool-section:last-child {
+  margin-bottom: 0;
+}
+
+.tool-panel h3 {
+  font-family: "Syne", sans-serif;
+  font-size: 0.8rem;
+  font-weight: 600;
+  color: #94a3b8;
+  margin: 0 0 0.6rem 0;
+  display: flex;
+  align-items: center;
+  gap: 0.4rem;
+}
+
+.tool-grid {
+  display: grid;
+  grid-template-columns: repeat(2, 1fr);
+  gap: 0.4rem;
+}
+
+.tool-btn {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 0.25rem;
+  padding: 0.5rem;
+  background: rgba(30, 41, 59, 0.8);
+  border: 1px solid rgba(148, 163, 184, 0.15);
+  border-radius: 8px;
+  color: #cbd5e1;
+  font-family: "Noto Sans SC", sans-serif;
+  font-size: 0.7rem;
+  cursor: pointer;
+  transition: background 0.2s, border-color 0.2s;
+}
+
+.tool-btn:hover {
+  background: rgba(51, 65, 85, 0.9);
+  border-color: rgba(148, 163, 184, 0.35);
+}
+
+.tool-btn.active {
+  border-color: #38bdf8;
+  background: rgba(56, 189, 248, 0.15);
+  color: #e2e8f0;
+}
+
+.tool-icon {
+  width: 28px;
+  height: 28px;
+  border-radius: 50%;
+}
+
+.nebula-icon   { background: radial-gradient(circle, #a78bfa 0%, #6366f1 50%, #312e81 100%); }
+.star-icon     { background: radial-gradient(circle, #fde047 0%, #f59e0b 80%); }
+.blackhole-icon { background: radial-gradient(circle, #1e1b4b 0%, #0f0f0f 60%); }
+.comet-icon    { background: linear-gradient(135deg, #67e8f9 0%, #22d3ee 50%); }
+.galaxy-icon   { background: radial-gradient(circle, #f472b6 0%, #8b5cf6 60%); }
+.supernova-icon { background: radial-gradient(circle, #fef08a 0%, #f97316 70%); }
+
+.tool-controls .control-group {
+  margin-bottom: 0.6rem;
+}
+
+.tool-controls .control-group:last-child {
+  margin-bottom: 0;
+}
+
+.tool-controls label {
+  display: block;
+  font-size: 0.7rem;
+  color: #94a3b8;
+  margin-bottom: 0.2rem;
+}
+
+.tool-controls input[type="range"],
+.tool-controls input[type="color"] {
+  width: 100%;
+  accent-color: #38bdf8;
+}
+
+.tool-controls input[type="color"] {
+  height: 28px;
+  padding: 0;
+  border: none;
+  border-radius: 6px;
+  cursor: pointer;
+}
+
+/* 高级控制面板 */
+.advanced-panel {
+  position: fixed;
+  right: 1rem;
+  top: 50%;
+  transform: translateY(-50%);
+  z-index: 20;
+  width: 12rem;
+  background: rgba(15, 23, 42, 0.9);
+  border-radius: 12px;
+  border: 1px solid rgba(148, 163, 184, 0.2);
+  pointer-events: auto;
+}
+
+.advanced-panel .panel-header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 0.75rem 1rem;
+  cursor: pointer;
+  user-select: none;
+}
+
+.advanced-panel .panel-header h3 {
+  font-family: "Syne", sans-serif;
+  font-size: 0.8rem;
+  font-weight: 600;
+  color: #94a3b8;
+  margin: 0;
+  display: flex;
+  align-items: center;
+  gap: 0.4rem;
+}
+
+.advanced-panel .toggle-panel {
+  background: none;
+  border: none;
+  color: #94a3b8;
+  cursor: pointer;
+  padding: 0.25rem;
+  transition: transform 0.2s;
+}
+
+.advanced-panel.collapsed .toggle-panel {
+  transform: rotate(-90deg);
+}
+
+.advanced-panel.collapsed .panel-content {
+  display: none;
+}
+
+.advanced-panel .panel-content {
+  padding: 0 1rem 1rem;
+}
+
+.tabs {
+  display: flex;
+  gap: 0.25rem;
+  margin-bottom: 0.75rem;
+}
+
+.tab {
+  flex: 1;
+  padding: 0.35rem 0.5rem;
+  font-size: 0.7rem;
+  font-family: "Noto Sans SC", sans-serif;
+  color: #94a3b8;
+  background: rgba(30, 41, 59, 0.6);
+  border: 1px solid transparent;
+  border-radius: 6px;
+  cursor: pointer;
+  transition: background 0.2s, color 0.2s;
+}
+
+.tab:hover {
+  color: #e2e8f0;
+  background: rgba(51, 65, 85, 0.8);
+}
+
+.tab.active {
+  color: #0f172a;
+  background: rgba(56, 189, 248, 0.35);
+  border-color: rgba(56, 189, 248, 0.5);
+}
+
+.tab-content .control-group {
+  margin-bottom: 0.6rem;
+}
+
+.tab-content .control-group label {
+  display: block;
+  font-size: 0.7rem;
+  color: #94a3b8;
+  margin-bottom: 0.2rem;
+}
+
+.tab-content input[type="range"] {
+  width: 100%;
+  accent-color: #38bdf8;
+}
+
+.tab-content .control-group span {
+  font-size: 0.7rem;
+  color: #64748b;
+  margin-left: 0.25rem;
+}
+
+/* 信息面板 */
+.info-panel {
+  position: fixed;
+  bottom: 3rem;
+  left: 1rem;
+  z-index: 20;
+  display: flex;
+  flex-direction: column;
+  gap: 0.5rem;
+  padding: 0.75rem 1rem;
+  background: rgba(15, 23, 42, 0.85);
+  border-radius: 10px;
+  border: 1px solid rgba(148, 163, 184, 0.2);
+  pointer-events: none;
+}
+
+.info-panel .info-item {
+  display: flex;
+  align-items: center;
+  gap: 0.5rem;
+  font-size: 0.75rem;
+}
+
+.info-panel .info-label {
+  color: #94a3b8;
+  min-width: 4rem;
+}
+
+.info-panel .info-value {
+  color: #e2e8f0;
+  font-variant-numeric: tabular-nums;
+}
+
+.info-bar {
+  width: 4rem;
+  height: 6px;
+  background: rgba(30, 41, 59, 0.9);
+  border-radius: 3px;
+  overflow: hidden;
+}
+
+.meter-fill {
+  height: 100%;
+  width: 30%;
+  background: linear-gradient(90deg, #38bdf8, #8b5cf6);
+  border-radius: 3px;
+  transition: width 0.2s;
+}
+
+/* 快捷键提示 */
+.shortcut-hints {
+  position: fixed;
+  bottom: 3rem;
+  right: 1rem;
+  z-index: 20;
+  display: flex;
+  flex-direction: column;
+  gap: 0.35rem;
+  pointer-events: none;
+}
+
+.shortcut-hints .shortcut {
+  display: flex;
+  align-items: center;
+  gap: 0.5rem;
+  font-size: 0.7rem;
+  color: #94a3b8;
+}
+
+.shortcut-hints kbd {
+  padding: 0.15rem 0.4rem;
+  background: rgba(30, 41, 59, 0.9);
+  border-radius: 4px;
+  border: 1px solid rgba(148, 163, 184, 0.2);
+  font-size: 0.65rem;
+  color: #cbd5e1;
+}
+
+/* 预设画廊 */
+.presets-panel {
+  position: fixed;
+  top: 4.5rem;
+  right: 1rem;
+  z-index: 20;
+  width: 10rem;
+  padding: 0.75rem;
+  background: rgba(15, 23, 42, 0.9);
+  border-radius: 10px;
+  border: 1px solid rgba(148, 163, 184, 0.2);
+  pointer-events: auto;
+}
+
+.presets-header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  margin-bottom: 0.5rem;
+}
+
+.presets-header h3 {
+  font-family: "Syne", sans-serif;
+  font-size: 0.8rem;
+  font-weight: 600;
+  color: #94a3b8;
+  margin: 0;
+  display: flex;
+  align-items: center;
+  gap: 0.4rem;
+}
+
+.presets-panel .icon-btn {
+  background: none;
+  border: none;
+  color: #94a3b8;
+  cursor: pointer;
+  padding: 0.25rem;
+}
+
+.presets-panel .icon-btn:hover {
+  color: #38bdf8;
+}
+
+.presets-grid {
+  display: grid;
+  grid-template-columns: repeat(2, 1fr);
+  gap: 0.4rem;
+  min-height: 3rem;
+}
+
+.presets-grid .preset-card {
+  aspect-ratio: 1;
+  background: rgba(30, 41, 59, 0.8);
+  border-radius: 8px;
+  border: 1px solid rgba(148, 163, 184, 0.15);
+  cursor: pointer;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 0.65rem;
+  color: #64748b;
+}
+
+.presets-grid .preset-card:hover {
+  border-color: rgba(56, 189, 248, 0.4);
+  color: #94a3b8;
+}
+

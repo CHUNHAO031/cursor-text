@@ -1,0 +1,46 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>NEXT</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Syne:wght@400;600;800&family=Noto+Sans+SC:wght@300;400;600&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="styles/landing-3d.css">
+</head>
+<body class="single-page">
+  <!-- 3D 画布背景 -->
+  <canvas id="canvas-3d" aria-hidden="true"></canvas>
+
+  <!-- 顶部交互提示 -->
+  <div class="interaction-hint" id="interactionHint">
+    <span class="interaction-hint-dot"></span>
+    移动鼠标旋转视角 · 点击 3D 物体探索
+  </div>
+  <div class="task-progress" id="task-progress">已探索 0/3</div>
+
+  <!-- 点击切换 3D 展示方式 -->
+  <div class="display-mode-bar" id="displayModeBar">
+    <span class="display-mode-label">展示方式</span>
+    <button type="button" class="display-mode-btn active" data-mode="0" aria-pressed="true">全景</button>
+    <button type="button" class="display-mode-btn" data-mode="1">特写</button>
+    <button type="button" class="display-mode-btn" data-mode="2">俯视</button>
+    <button type="button" class="display-mode-btn" data-mode="3">简约</button>
+  </div>
+
+  <!-- 悬停时显示的 Tooltip -->
+  <div class="tooltip-3d" id="tooltip-3d" aria-live="polite"></div>
+
+  <main class="sections single-page">
+    <section class="section hero" data-section="0"></section>
+  </main>
+
+  <footer class="footer">
+    <p>COPYRIGHT © 2025. ALL RIGHTS RESERVED.</p>
+  </footer>
+
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
+  <script src="js/landing-3d.js"></script>
+</body>
+</html>

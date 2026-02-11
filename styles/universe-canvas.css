@@ -1,0 +1,271 @@
+/**
+ * 宇宙画布 · 现代 CSS 样式框架
+ * 响应式布局、CSS 变量、玻璃态 UI、无障碍与打印友好
+ */
+
+/* ---------- 设计令牌 ---------- */
+:root {
+  --uc-bg: #020617;
+  --uc-bg-soft: rgba(15, 23, 42, 0.92);
+  --uc-border: rgba(148, 163, 184, 0.35);
+  --uc-border-strong: rgba(148, 163, 184, 0.55);
+  --uc-accent: #38bdf8;
+  --uc-accent-alt: #8b5cf6;
+  --uc-accent-pink: #f472b6;
+  --uc-text: #e5e7eb;
+  --uc-text-soft: #9ca3af;
+  --uc-text-mute: #6b7280;
+  --uc-radius: 16px;
+  --uc-radius-pill: 999px;
+  --uc-shadow: 0 20px 50px rgba(15, 23, 42, 0.85);
+  --uc-blur: 18px;
+  --uc-transition: 0.2s ease;
+}
+
+/* ---------- 重置与基础 ---------- */
+*,
+*::before,
+*::after {
+  box-sizing: border-box;
+}
+
+.uc-body {
+  margin: 0;
+  min-height: 100vh;
+  font-family: "Noto Sans SC", system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+  color: var(--uc-text);
+  background: radial-gradient(ellipse at 50% 0%, #0b1120 0%, var(--uc-bg) 50%, #000 100%);
+  overflow-x: hidden;
+}
+
+/* ---------- 画布层 ---------- */
+.uc-canvas {
+  position: fixed;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  display: block;
+  z-index: 0;
+}
+
+.uc-shell,
+.uc-footer {
+  position: relative;
+  z-index: 10;
+}
+
+/* ---------- Hero 区 ---------- */
+.uc-hero {
+  padding: clamp(12px, 2.5vw, 24px) clamp(16px, 4vw, 40px);
+  max-width: 1200px;
+  margin: 0 auto;
+}
+
+.uc-nav {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  padding: 10px 18px;
+  border-radius: var(--uc-radius-pill);
+  background:
+    linear-gradient(135deg, rgba(56, 189, 248, 0.12) 0%, transparent 50%),
+    var(--uc-bg-soft);
+  border: 1px solid var(--uc-border);
+  backdrop-filter: blur(var(--uc-blur));
+  box-shadow: var(--uc-shadow);
+}
+
+.uc-logo {
+  font-family: "Syne", system-ui, sans-serif;
+  font-weight: 700;
+  font-size: clamp(0.9rem, 1.5vw, 1rem);
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
+  color: var(--uc-text);
+  text-decoration: none;
+  transition: color var(--uc-transition);
+}
+
+.uc-logo:hover {
+  color: var(--uc-accent);
+}
+
+.uc-badge {
+  padding: 4px 10px;
+  border-radius: var(--uc-radius-pill);
+  border: 1px solid var(--uc-border);
+  font-size: 0.7rem;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  color: var(--uc-text-soft);
+  background: linear-gradient(90deg, rgba(56, 189, 248, 0.15), rgba(139, 92, 246, 0.1));
+}
+
+.uc-hero-content {
+  margin-top: clamp(14px, 2vw, 22px);
+  padding: clamp(14px, 2.5vw, 22px);
+  border-radius: var(--uc-radius);
+  border: 1px solid var(--uc-border);
+  background:
+    radial-gradient(circle at top left, rgba(56, 189, 248, 0.2), transparent 60%),
+    var(--uc-bg-soft);
+  backdrop-filter: blur(var(--uc-blur));
+  box-shadow: var(--uc-shadow);
+}
+
+.uc-hero-eyebrow {
+  display: inline-flex;
+  padding: 4px 10px;
+  border-radius: var(--uc-radius-pill);
+  border: 1px solid var(--uc-border);
+  font-size: 0.72rem;
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
+  color: var(--uc-text-soft);
+  background: rgba(15, 23, 42, 0.8);
+}
+
+.uc-hero-title {
+  margin: 12px 0 8px;
+  font-family: "Syne", system-ui, sans-serif;
+  font-size: clamp(1.9rem, 4vw + 0.5rem, 3rem);
+  line-height: 1.15;
+  letter-spacing: 0.03em;
+  font-weight: 700;
+}
+
+.uc-hero-subtitle {
+  margin: 0;
+  font-size: clamp(0.88rem, 1.2vw, 0.95rem);
+  line-height: 1.75;
+  color: var(--uc-text-soft);
+}
+
+.uc-hero-hint {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  margin-top: 12px;
+  padding: 6px 12px;
+  border-radius: var(--uc-radius-pill);
+  border: 1px solid var(--uc-border-strong);
+  background: rgba(15, 23, 42, 0.9);
+  font-size: 0.8rem;
+  color: var(--uc-text-soft);
+}
+
+.uc-dot {
+  width: 8px;
+  height: 8px;
+  border-radius: 50%;
+  background: radial-gradient(circle at center, #22c55e, #16a34a);
+  box-shadow: 0 0 0 3px rgba(34, 197, 94, 0.2);
+  animation: uc-pulse 2s ease-in-out infinite;
+}
+
+@keyframes uc-pulse {
+  0%, 100% { opacity: 1; transform: scale(1); }
+  50% { opacity: 0.85; transform: scale(1.1); }
+}
+
+/* ---------- 底部状态栏 ---------- */
+.uc-status {
+  position: fixed;
+  left: 50%;
+  bottom: 20px;
+  transform: translateX(-50%);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 10px;
+  flex-wrap: wrap;
+  pointer-events: none;
+}
+
+.uc-gesture-label,
+.uc-fps {
+  pointer-events: auto;
+  padding: 6px 14px;
+  border-radius: var(--uc-radius-pill);
+  border: 1px solid var(--uc-border);
+  background: var(--uc-bg-soft);
+  backdrop-filter: blur(14px);
+  box-shadow: var(--uc-shadow);
+  font-size: 0.8rem;
+}
+
+.uc-gesture-label {
+  color: var(--uc-text-soft);
+}
+
+.uc-fps {
+  min-width: 70px;
+  text-align: center;
+  color: var(--uc-text-mute);
+}
+
+/* ---------- 页脚 ---------- */
+.uc-footer {
+  position: fixed;
+  left: 0;
+  right: 0;
+  bottom: 0;
+  padding: 4px 16px 6px;
+  text-align: center;
+  font-size: 0.7rem;
+  color: var(--uc-text-mute);
+  z-index: 9;
+  pointer-events: none;
+}
+
+.uc-footer p {
+  margin: 0;
+}
+
+/* ---------- 响应式断点 ---------- */
+@media (max-width: 768px) {
+  .uc-hero {
+    padding: 12px 16px;
+  }
+
+  .uc-nav {
+    padding: 8px 14px;
+    flex-wrap: wrap;
+  }
+
+  .uc-badge {
+    width: 100%;
+    text-align: center;
+    margin-top: 4px;
+  }
+
+  .uc-hero-content {
+    margin-top: 12px;
+    padding: 14px;
+  }
+
+  .uc-status {
+    flex-direction: column;
+    gap: 6px;
+    bottom: 14px;
+  }
+}
+
+@media (max-width: 480px) {
+  .uc-logo {
+    letter-spacing: 0.06em;
+    font-size: 0.85rem;
+  }
+
+  .uc-hero-title {
+    font-size: 1.6rem;
+  }
+}
+
+/* ---------- 减少动效（无障碍） ---------- */
+@media (prefers-reduced-motion: reduce) {
+  .uc-dot {
+    animation: none;
+  }
+}

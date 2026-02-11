@@ -1,0 +1,347 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Synth · 摄像头立体主义抽象画</title>
+
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Orbitron:wght@400;600;700&family=Share+Tech+Mono&display=swap" rel="stylesheet">
+
+  <!-- 复用 synth 样式变量与布局 -->
+  <link rel="stylesheet" href="synth/src/index.css">
+  <link rel="stylesheet" href="synth/src/App.css">
+
+  <style>
+    @keyframes scan-move {
+      0% { top: 0%; }
+      50% { top: 100%; }
+      100% { top: 0%; }
+    }
+    .scan-line.is-scanning {
+      animation: scan-move 4s linear infinite;
+    }
+
+    .particle-section {
+      width: 100%;
+      max-width: 520px;
+      margin-bottom: 2rem;
+    }
+    .particle-section .visualizer-label {
+      margin-bottom: 0.5rem;
+    }
+    .particle-canvas-wrap {
+      background: var(--synth-panel);
+      border: 1px solid var(--synth-border);
+      border-radius: 8px;
+      overflow: hidden;
+      min-height: 280px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+    }
+    .particle-canvas-wrap canvas {
+      display: block;
+      max-width: 100%;
+    }
+    .particle-canvas-wrap.is-empty::after {
+      content: '开启摄像头后将在此生成立体主义抽象画';
+      font-family: var(--font-mono);
+      font-size: 0.8rem;
+      color: var(--synth-muted);
+      padding: 2rem;
+      text-align: center;
+    }
+
+    .camera-video {
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+    }
+  </style>
+</head>
+<body>
+  <div class="synth">
+    <header class="synth-header">
+      <h1 class="synth-title">SYNTH</h1>
+      <span class="synth-subtitle">Camera → Cubist Particles</span>
+    </header>
+
+    <main class="synth-main">
+      <!-- 中央：芯片插槽 + 摄像头预览 -->
+      <div class="socket-wrap" id="socketWrap">
+        <div class="socket-dropzone" id="socketDropzone">
+          <div class="socket-frame">
+            <span class="pin pin-tl"></span>
+            <span class="pin pin-tr"></span>
+            <span class="pin pin-bl"></span>
+            <span class="pin pin-br"></span>
+            <div class="socket-inner">
+              <div class="socket-placeholder" id="socketPlaceholder">
+                <span class="socket-icon">◉</span>
+                <span class="socket-label">点击下方按钮开启摄像头</span>
+                <span class="socket-hint">实时分析面部与表情，生成立体主义抽象画</span>
+              </div>
+              <div class="preview-wrap" id="previewWrap" style="display:none;">
+                <video id="cameraVideo" class="preview-img camera-video" autoplay playsinline muted></video>
+                <div class="scan-line" id="scanLine"></div>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- 粒子画布：根据摄像头画面生成立体主义抽象画 -->
+      <section class="particle-section visualizer-section">
+        <div class="visualizer-label">Cubist Particles</div>
+        <div class="particle-canvas-wrap is-empty" id="particleWrap">
+          <canvas id="particleCanvas"></canvas>
+        </div>
+      </section>
+
+      <section class="controls">
+        <button type="button" class="btn btn-play" id="btnCamera">📷 开启摄像头</button>
+        <button type="button" class="btn btn-pause" id="btnPause">⏸ 暂停动画</button>
+        <button type="button" class="btn btn-download" id="btnReset">↺ 重置</button>
+      </section>
+    </main>
+  </div>
+
+  <script>
+    (function () {
+      const socketWrap = document.getElementById('socketWrap');
+      const placeholder = document.getElementById('socketPlaceholder');
+      const previewWrap = document.getElementById('previewWrap');
+      const cameraVideo = document.getElementById('cameraVideo');
+      const scanLine = document.getElementById('scanLine');
+      const particleWrap = document.getElementById('particleWrap');
+      const particleCanvas = document.getElementById('particleCanvas');
+      const btnCamera = document.getElementById('btnCamera');
+      const btnPause = document.getElementById('btnPause');
+      const btnReset = document.getElementById('btnReset');
+
+      let cameraStream = null;
+      let cameraTimer = null;
+      let scanTimer = null;
+
+      let particles = [];
+      let sourceWidth = 0;
+      let sourceHeight = 0;
+      let animationId = null;
+      let isPaused = false;
+
+      const sourceCanvas = document.createElement('canvas');
+      const sourceCtx = sourceCanvas.getContext('2d');
+
+      function buildParticlesFromFrame(frame) {
+        const w = frame.width;
+        const h = frame.height;
+        const data = frame.data;
+
+        sourceWidth = w;
+        sourceHeight = h;
+        particles = [];
+
+        const step = 7; // 步长稍大，块面更明显
+
+        for (let y = 0; y < h; y += step) {
+          for (let x = 0; x < w; x += step) {
+            const i = (y * w + x) * 4;
+            const r = data[i];
+            const g = data[i + 1];
+            const b = data[i + 2];
+            const a = data[i + 3];
+            if (a < 40) continue;
+
+            const brightness = (r + g + b) / (3 * 255);
+
+            // 用亮度和一点随机扰动模拟“表情能量”：更亮/变化更剧烈 → 更锋利、更多角度
+            const angleBase =
+              brightness > 0.7 ? 0 :
+              brightness > 0.4 ? Math.PI / 4 :
+              Math.PI / 2;
+            const angleJitter = (Math.random() < 0.5 ? 0 : Math.PI / 6);
+            const angle = angleBase + angleJitter;
+
+            const size = 1.5 + brightness * 3.5;
+
+            particles.push({
+              r, g, b, a,
+              baseX: x,
+              baseY: y,
+              size,
+              phase: Math.random() * Math.PI * 2,
+              angle,
+              kind: Math.random() < 0.35 ? 'tri' : 'rect',
+            });
+          }
+        }
+      }
+
+      function resizeCanvas() {
+        const maxW = 520;
+        const maxH = 320;
+        let cw = maxW;
+        let ch = maxH;
+        if (particles.length > 0 && sourceWidth && sourceHeight) {
+          const scale = Math.min(maxW / sourceWidth, maxH / sourceHeight);
+          cw = Math.round(sourceWidth * scale);
+          ch = Math.round(sourceHeight * scale);
+        }
+        particleCanvas.width = cw;
+        particleCanvas.height = ch;
+      }
+
+      function drawParticles() {
+        const ctx = particleCanvas.getContext('2d');
+        const cw = particleCanvas.width;
+        const ch = particleCanvas.height;
+
+        if (particles.length === 0) {
+          ctx.fillStyle = '#12151f';
+          ctx.fillRect(0, 0, cw, ch);
+          animationId = requestAnimationFrame(drawParticles);
+          return;
+        }
+
+        const scaleX = sourceWidth ? cw / sourceWidth : 1;
+        const scaleY = sourceHeight ? ch / sourceHeight : 1;
+        const t = Date.now() / 1000;
+
+        // 半透明拖影背景，叠加出抽象画效果
+        ctx.fillStyle = 'rgba(10, 12, 18, 0.2)';
+        ctx.fillRect(0, 0, cw, ch);
+
+        particles.forEach((p) => {
+          const x = p.baseX * scaleX + Math.sin(t + p.phase) * 4;
+          const y = p.baseY * scaleY + Math.cos(t * 0.7 + p.phase) * 4;
+
+          ctx.save();
+          ctx.translate(x, y);
+          ctx.rotate(p.angle);
+
+          ctx.fillStyle = 'rgba(' + p.r + ',' + p.g + ',' + p.b + ',' + (p.a / 255) + ')';
+
+          if (p.kind === 'tri') {
+            const s = p.size * 3;
+            ctx.beginPath();
+            ctx.moveTo(-s, s);
+            ctx.lineTo(0, -s);
+            ctx.lineTo(s, s);
+            ctx.closePath();
+            ctx.fill();
+          } else {
+            const wRect = p.size * 4;
+            const hRect = p.size * 2.4;
+            ctx.fillRect(-wRect / 2, -hRect / 2, wRect, hRect);
+          }
+
+          ctx.restore();
+        });
+
+        if (!isPaused) animationId = requestAnimationFrame(drawParticles);
+      }
+
+      function startCameraSampling() {
+        if (cameraTimer) clearInterval(cameraTimer);
+
+        cameraTimer = setInterval(() => {
+          if (!cameraVideo.videoWidth || !cameraVideo.videoHeight) return;
+          const w = cameraVideo.videoWidth;
+          const h = cameraVideo.videoHeight;
+          sourceCanvas.width = w;
+          sourceCanvas.height = h;
+          sourceCtx.drawImage(cameraVideo, 0, 0, w, h);
+          const frame = sourceCtx.getImageData(0, 0, w, h);
+          buildParticlesFromFrame(frame);
+          resizeCanvas();
+        }, 180); // 约 ~5~6 FPS 重建几何块，配合 drawParticles 的高帧率运动
+
+        if (animationId) cancelAnimationFrame(animationId);
+        drawParticles();
+      }
+
+      btnCamera.addEventListener('click', () => {
+        if (!navigator.mediaDevices || !navigator.mediaDevices.getUserMedia) {
+          alert('当前浏览器不支持摄像头访问');
+          return;
+        }
+
+        if (cameraStream) {
+          // 已经在用摄像头了，直接忽略
+          return;
+        }
+
+        navigator.mediaDevices.getUserMedia({ video: { facingMode: 'user' }, audio: false })
+          .then((stream) => {
+            cameraStream = stream;
+            cameraVideo.srcObject = stream;
+            cameraVideo.play();
+
+            placeholder.style.display = 'none';
+            previewWrap.style.display = 'block';
+            socketWrap.classList.add('has-image');
+            particleWrap.classList.remove('is-empty');
+
+            // 扫描线动起来，加强“合成中”的感觉
+            scanLine.classList.add('is-scanning');
+            if (scanTimer) clearTimeout(scanTimer);
+            scanTimer = setTimeout(() => {
+              scanLine.classList.remove('is-scanning');
+              scanTimer = null;
+            }, 6000);
+
+            startCameraSampling();
+          })
+          .catch((err) => {
+            alert('无法访问摄像头：' + err.message);
+          });
+      });
+
+      btnPause.addEventListener('click', () => {
+        isPaused = !isPaused;
+        btnPause.textContent = isPaused ? '▶ 继续动画' : '⏸ 暂停动画';
+        if (!isPaused && particles.length > 0) {
+          drawParticles();
+        }
+      });
+
+      btnReset.addEventListener('click', () => {
+        if (cameraTimer) {
+          clearInterval(cameraTimer);
+          cameraTimer = null;
+        }
+        if (cameraStream) {
+          cameraStream.getTracks().forEach((t) => t.stop());
+          cameraStream = null;
+        }
+        cameraVideo.srcObject = null;
+
+        if (animationId) cancelAnimationFrame(animationId);
+        animationId = null;
+        particles = [];
+        sourceWidth = 0;
+        sourceHeight = 0;
+        isPaused = false;
+        btnPause.textContent = '⏸ 暂停动画';
+
+        placeholder.style.display = '';
+        previewWrap.style.display = 'none';
+        socketWrap.classList.remove('has-image');
+        particleWrap.classList.add('is-empty');
+
+        const ctx = particleCanvas.getContext('2d');
+        ctx.fillStyle = '#12151f';
+        ctx.fillRect(0, 0, particleCanvas.width, particleCanvas.height);
+      });
+
+      window.addEventListener('beforeunload', () => {
+        if (cameraTimer) clearInterval(cameraTimer);
+        if (cameraStream) cameraStream.getTracks().forEach((t) => t.stop());
+      });
+    })();
+  </script>
+</body>
+</html>
+

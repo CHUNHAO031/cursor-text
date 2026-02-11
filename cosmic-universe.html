@@ -1,0 +1,56 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Cosmic Universe · 高性能宇宙渲染器</title>
+  <style>
+    * { box-sizing: border-box; }
+    html, body { margin: 0; height: 100%; background: #020617; color: #e2e8f0; font-family: system-ui, sans-serif; }
+    #cosmic-container { position: fixed; inset: 0; }
+    #cosmic-container canvas { display: block; width: 100%; height: 100%; }
+    .hint {
+      position: fixed; left: 50%; bottom: 24px; transform: translateX(-50%);
+      padding: 8px 16px; border-radius: 999px; font-size: 0.8rem; color: #94a3b8;
+      background: rgba(15, 23, 42, 0.9); border: 1px solid rgba(148, 163, 184, 0.3);
+      z-index: 10; pointer-events: none;
+    }
+  </style>
+</head>
+<body>
+  <div id="cosmic-container"></div>
+  <p class="hint" aria-live="polite">拖拽旋转 · 滚轮缩放 · 鼠标移动吸引粒子</p>
+
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
+  <script src="js/CosmicRenderer.js"></script>
+  <script>
+    (function () {
+      var container = document.getElementById('cosmic-container');
+      var cosmic = new CosmicRenderer({
+        container: container,
+        particleCount: 60000,
+        enablePostProcessing: true,
+        enablePhysics: true
+      });
+
+      cosmic.setAttractorStrength(10);
+
+      window.addEventListener('mousemove', function (e) {
+        var x = (e.clientX / window.innerWidth) * 2 - 1;
+        var y = -(e.clientY / window.innerHeight) * 2 + 1;
+        cosmic.setAttractorFromNDC(x, y);
+      });
+
+      function loop() {
+        cosmic.render();
+        requestAnimationFrame(loop);
+      }
+      loop();
+
+      window.addEventListener('resize', function () {
+        cosmic.resize();
+      });
+    })();
+  </script>
+</body>
+</html>

@@ -1,0 +1,204 @@
+<!-- 在Cursor中生成：index.html -->
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>鼠标宇宙 | Interactive Cosmic Canvas</title>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <link href="https://cdn.jsdelivr.net/npm/tweakpane@4.0.1/dist/tweakpane.min.css" rel="stylesheet">
+    <link rel="stylesheet" href="css/style.css">
+</head>
+<body>
+    <!-- 主画布容器 -->
+    <div id="cosmic-canvas"></div>
+    
+    <!-- 交互模式指示器 -->
+    <div class="mode-indicator">
+        <div class="mode active" data-mode="draw">
+            <i class="fas fa-paint-brush"></i>
+            <span>绘制模式</span>
+        </div>
+        <div class="mode" data-mode="physics">
+            <i class="fas fa-atom"></i>
+            <span>物理模式</span>
+        </div>
+        <div class="mode" data-mode="sculpt">
+            <i class="fas fa-mountain"></i>
+            <span>雕刻模式</span>
+        </div>
+        <div class="mode" data-mode="erase">
+            <i class="fas fa-eraser"></i>
+            <span>擦除模式</span>
+        </div>
+    </div>
+    
+    <!-- 工具面板 -->
+    <div class="tool-panel">
+        <div class="tool-section">
+            <h3><i class="fas fa-star"></i> 宇宙元素</h3>
+            <div class="tool-grid">
+                <button class="tool-btn active" data-tool="nebula">
+                    <div class="tool-icon nebula-icon"></div>
+                    <span>星云</span>
+                </button>
+                <button class="tool-btn" data-tool="star">
+                    <div class="tool-icon star-icon"></div>
+                    <span>恒星</span>
+                </button>
+                <button class="tool-btn" data-tool="blackhole">
+                    <div class="tool-icon blackhole-icon"></div>
+                    <span>黑洞</span>
+                </button>
+                <button class="tool-btn" data-tool="comet">
+                    <div class="tool-icon comet-icon"></div>
+                    <span>彗星</span>
+                </button>
+                <button class="tool-btn" data-tool="galaxy">
+                    <div class="tool-icon galaxy-icon"></div>
+                    <span>星系</span>
+                </button>
+                <button class="tool-btn" data-tool="supernova">
+                    <div class="tool-icon supernova-icon"></div>
+                    <span>超新星</span>
+                </button>
+            </div>
+        </div>
+        
+        <div class="tool-section">
+            <h3><i class="fas fa-sliders-h"></i> 画笔设置</h3>
+            <div class="tool-controls">
+                <div class="control-group">
+                    <label>大小</label>
+                    <input type="range" id="brush-size" min="1" max="100" value="20">
+                    <span id="brush-size-value">20</span>
+                </div>
+                <div class="control-group">
+                    <label>强度</label>
+                    <input type="range" id="brush-intensity" min="1" max="10" value="5">
+                    <span id="brush-intensity-value">5</span>
+                </div>
+                <div class="control-group">
+                    <label>颜色</label>
+                    <input type="color" id="brush-color" value="#8A2BE2">
+                </div>
+            </div>
+        </div>
+    </div>
+    
+    <!-- 高级控制面板（可折叠） -->
+    <div class="advanced-panel">
+        <div class="panel-header">
+            <h3><i class="fas fa-cogs"></i> 高级控制</h3>
+            <button class="toggle-panel"><i class="fas fa-chevron-down"></i></button>
+        </div>
+        <div class="panel-content">
+            <div class="tabs">
+                <button class="tab active" data-tab="particles">粒子</button>
+                <button class="tab" data-tab="physics">物理</button>
+                <button class="tab" data-tab="rendering">渲染</button>
+            </div>
+            
+            <div class="tab-content" id="particles-tab">
+                <div class="control-group">
+                    <label>粒子数量</label>
+                    <input type="range" id="particle-count" min="1000" max="50000" value="15000" step="1000">
+                    <span id="particle-count-value">15k</span>
+                </div>
+                <div class="control-group">
+                    <label>粒子大小</label>
+                    <input type="range" id="particle-size" min="0.1" max="5" value="1.5" step="0.1">
+                    <span id="particle-size-value">1.5</span>
+                </div>
+                <div class="control-group">
+                    <label>运动速度</label>
+                    <input type="range" id="particle-speed" min="0" max="2" value="0.8" step="0.1">
+                    <span id="particle-speed-value">0.8</span>
+                </div>
+            </div>
+            
+            <div class="tab-content" id="physics-tab" style="display: none;">
+                <div class="control-group">
+                    <label>引力强度</label>
+                    <input type="range" id="gravity-strength" min="0" max="2" value="1" step="0.1">
+                    <span id="gravity-strength-value">1.0</span>
+                </div>
+                <div class="control-group">
+                    <label>排斥力</label>
+                    <input type="range" id="repulsion-strength" min="0" max="2" value="0.3" step="0.1">
+                    <span id="repulsion-strength-value">0.3</span>
+                </div>
+                <div class="control-group">
+                    <label>粘滞系数</label>
+                    <input type="range" id="viscosity" min="0" max="1" value="0.1" step="0.05">
+                    <span id="viscosity-value">0.1</span>
+                </div>
+            </div>
+        </div>
+    </div>
+    
+    <!-- 状态和信息面板 -->
+    <div class="info-panel">
+        <div class="info-item">
+            <span class="info-label">粒子数</span>
+            <span id="active-particles" class="info-value">0</span>
+        </div>
+        <div class="info-item">
+            <span class="info-label">交互强度</span>
+            <div class="info-bar">
+                <div id="interaction-meter" class="meter-fill"></div>
+            </div>
+        </div>
+        <div class="info-item">
+            <span class="info-label">帧率</span>
+            <span id="fps-counter" class="info-value">60</span>
+        </div>
+    </div>
+    
+    <!-- 快捷键提示 -->
+    <div class="shortcut-hints">
+        <div class="shortcut">
+            <kbd>鼠标左键</kbd>
+            <span>绘制/创建</span>
+        </div>
+        <div class="shortcut">
+            <kbd>右键</kbd>
+            <span>擦除/清除</span>
+        </div>
+        <div class="shortcut">
+            <kbd>滚轮</kbd>
+            <span>缩放视图</span>
+        </div>
+        <div class="shortcut">
+            <kbd>空格</kbd>
+            <span>重置视图</span>
+        </div>
+        <div class="shortcut">
+            <kbd>C</kbd>
+            <span>清除画布</span>
+        </div>
+    </div>
+    
+    <!-- 预设画廊 -->
+    <div class="presets-panel">
+        <div class="presets-header">
+            <h3><i class="fas fa-images"></i> 预设画廊</h3>
+            <button id="save-preset" class="icon-btn">
+                <i class="fas fa-save"></i>
+            </button>
+        </div>
+        <div class="presets-grid" id="presets-container">
+            <!-- 预设项将通过JS动态生成 -->
+        </div>
+    </div>
+
+    <!-- 脚本引入 -->
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
+    <script src="https://cdn.jsdelivr.net/npm/tweakpane@4.0.1/dist/tweakpane.min.js"></script>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/gsap/3.12.2/gsap.min.js"></script>
+    <script src="js/InteractionManager.js"></script>
+    <script src="js/CosmicRenderer.js"></script>
+    <script src="js/EffectGenerator.js"></script>
+    <script src="js/main.js"></script>
+</body>
+</html>

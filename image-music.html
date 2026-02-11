@@ -1,0 +1,191 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>图像生成电子音乐 · Image to Electronic Music</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Syne:wght@400;600;800&family=Noto+Sans+SC:wght@300;400;600&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="styles/image-music.css">
+</head>
+<body>
+  <!-- ========== 导航 ========== -->
+  <header class="site-header" role="banner">
+    <nav class="nav" aria-label="主导航">
+      <a href="#" class="nav-logo">Image→Music</a>
+      <ul class="nav-links">
+        <li><a href="#create">创作</a></li>
+        <li><a href="#gallery">作品库</a></li>
+        <li><a href="#about">关于</a></li>
+      </ul>
+    </nav>
+  </header>
+
+  <main>
+    <!-- ========== 1. Hero 主视觉 ========== -->
+    <section class="section hero" id="hero" aria-labelledby="hero-title">
+      <div class="hero-bg" aria-hidden="true"></div>
+      <div class="hero-content">
+        <h1 id="hero-title" class="hero-title">图像生成电子音乐</h1>
+        <p class="hero-subtitle">上传任意图像，一键生成属于你的电子乐。色彩与构图将化作节奏与旋律。</p>
+        <a href="#create" class="hero-cta">开始创作</a>
+      </div>
+      <div class="scroll-hint" aria-hidden="true">
+        <span>向下探索</span>
+        <div class="scroll-line"></div>
+      </div>
+    </section>
+
+    <!-- ========== 2. 图像输入区 ========== -->
+    <section class="section image-input" id="create" aria-labelledby="image-input-title">
+      <div class="section-inner">
+        <h2 id="image-input-title" class="section-title">上传图像</h2>
+        <p class="section-desc">拖拽图片到下方区域，或点击选择文件。支持 JPG、PNG、WebP。</p>
+        <div class="upload-zone" id="uploadZone" role="button" tabindex="0">
+          <input type="file" id="fileInput" class="upload-input" accept="image/jpeg,image/png,image/webp" aria-label="选择图片文件">
+          <div class="upload-placeholder" id="uploadPlaceholder">
+            <span class="upload-icon">◇</span>
+            <span>拖拽图像到此处或点击上传</span>
+          </div>
+          <div class="upload-preview" id="uploadPreview" hidden>
+            <img id="previewImg" src="" alt="上传的图片预览">
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ========== 3. 生成与调节区 ========== -->
+    <section class="section controls" aria-labelledby="controls-title">
+      <div class="section-inner">
+        <h2 id="controls-title" class="section-title">生成参数</h2>
+        <div class="controls-grid">
+          <div class="control-group">
+            <label for="styleSelect">音乐风格</label>
+            <select id="styleSelect" class="control-select">
+              <option value="ambient">Ambient 氛围</option>
+              <option value="techno">Techno 电子舞曲</option>
+              <option value="idm">IDM 智能舞曲</option>
+              <option value="downtempo">Downtempo 缓拍</option>
+              <option value="glitch">Glitch 故障</option>
+            </select>
+          </div>
+          <div class="control-group">
+            <label for="intensityRange">强度 / 情绪</label>
+            <input type="range" id="intensityRange" class="control-range" min="0" max="100" value="50" aria-valuemin="0" aria-valuemax="100" aria-valuenow="50">
+            <span class="control-value" id="intensityValue">50</span>
+          </div>
+          <div class="control-group">
+            <label for="bpmInput">BPM</label>
+            <input type="number" id="bpmInput" class="control-input" min="60" max="180" value="120" aria-describedby="bpm-desc">
+            <span id="bpm-desc" class="control-hint">60–180</span>
+          </div>
+          <div class="control-group">
+            <label for="durationSelect">时长</label>
+            <select id="durationSelect" class="control-select">
+              <option value="30">30 秒</option>
+              <option value="60" selected>1 分钟</option>
+              <option value="120">2 分钟</option>
+              <option value="180">3 分钟</option>
+            </select>
+          </div>
+        </div>
+        <button type="button" class="btn-generate" id="btnGenerate">生成音乐</button>
+      </div>
+    </section>
+
+    <!-- ========== 4. 播放与控制区 ========== -->
+    <section class="section player" aria-labelledby="player-title">
+      <div class="section-inner">
+        <h2 id="player-title" class="section-title">试听</h2>
+        <div class="player-card">
+          <div class="player-waveform" id="playerWaveform" aria-hidden="true">
+            <canvas id="waveformCanvas"></canvas>
+          </div>
+          <div class="player-controls">
+            <button type="button" class="player-btn player-play" id="btnPlay" aria-label="播放">▶</button>
+            <button type="button" class="player-btn player-pause" id="btnPause" aria-label="暂停" hidden>⏸</button>
+            <span class="player-time" id="playerTime">0:00 / 0:00</span>
+            <input type="range" id="progressBar" class="player-progress" min="0" max="100" value="0" aria-label="播放进度">
+          </div>
+          <audio id="audioElement" preload="none" aria-label="生成的音乐"></audio>
+        </div>
+      </div>
+    </section>
+
+    <!-- ========== 5. 可视化反馈 ========== -->
+    <section class="section visualization" aria-labelledby="viz-title">
+      <div class="section-inner">
+        <h2 id="viz-title" class="section-title">实时可视化</h2>
+        <p class="section-desc">根据当前音乐与图像驱动的视觉反馈。</p>
+        <div class="viz-container">
+          <canvas id="vizCanvas" class="viz-canvas"></canvas>
+        </div>
+      </div>
+    </section>
+
+    <!-- ========== 6. 作品展示 / 画廊 ========== -->
+    <section class="section gallery" id="gallery" aria-labelledby="gallery-title">
+      <div class="section-inner">
+        <h2 id="gallery-title" class="section-title">作品库</h2>
+        <div class="gallery-filters">
+          <button type="button" class="filter-btn active" data-filter="all">全部</button>
+          <button type="button" class="filter-btn" data-filter="mine">我的</button>
+          <button type="button" class="filter-btn" data-filter="hot">热门</button>
+        </div>
+        <ul class="gallery-grid" id="galleryGrid">
+          <li class="gallery-card" data-id="1">
+            <div class="card-image"><span class="card-placeholder">示例</span></div>
+            <div class="card-info">
+              <h3 class="card-title">示例作品 1</h3>
+              <button type="button" class="card-play" aria-label="播放">▶</button>
+            </div>
+          </li>
+          <li class="gallery-card" data-id="2">
+            <div class="card-image"><span class="card-placeholder">示例</span></div>
+            <div class="card-info">
+              <h3 class="card-title">示例作品 2</h3>
+              <button type="button" class="card-play" aria-label="播放">▶</button>
+            </div>
+          </li>
+          <li class="gallery-card" data-id="3">
+            <div class="card-image"><span class="card-placeholder">示例</span></div>
+            <div class="card-info">
+              <h3 class="card-title">示例作品 3</h3>
+              <button type="button" class="card-play" aria-label="播放">▶</button>
+            </div>
+          </li>
+        </ul>
+      </div>
+    </section>
+
+    <!-- ========== 7. 导出与分享 ========== -->
+    <section class="section export" aria-labelledby="export-title">
+      <div class="section-inner">
+        <h2 id="export-title" class="section-title">导出与分享</h2>
+        <p class="section-desc">下载音频或生成分享链接。</p>
+        <div class="export-actions">
+          <button type="button" class="btn-export" id="btnDownload">下载 MP3</button>
+          <button type="button" class="btn-export btn-secondary" id="btnShare">复制分享链接</button>
+        </div>
+      </div>
+    </section>
+
+    <!-- ========== 8. 说明 / 关于 ========== -->
+    <section class="section about" id="about" aria-labelledby="about-title">
+      <div class="section-inner">
+        <h2 id="about-title" class="section-title">如何工作</h2>
+        <p class="about-text">我们根据图像中的色彩、明度与构图特征，映射到电子乐的合成参数：例如主色相影响音高与和声，亮度影响音量与滤波，构图复杂度影响节奏密度。选择风格与强度后，即可生成独一无二的曲目。</p>
+        <p class="about-text">本页面为前端结构示例，实际生成逻辑需接入您的音频引擎或后端 API。</p>
+      </div>
+    </section>
+  </main>
+
+  <!-- ========== 页脚 ========== -->
+  <footer class="site-footer" role="contentinfo">
+    <p>图像生成电子音乐 · Image to Electronic Music · COPYRIGHT © 2025</p>
+  </footer>
+
+  <script src="js/image-music.js"></script>
+</body>
+</html>

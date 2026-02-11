@@ -1,0 +1,148 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Audio Cosmos · 音频驱动宇宙可视化</title>
+
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Syne:wght@400;600;800&family=Noto+Sans+SC:wght@300;400;600&display=swap" rel="stylesheet">
+
+  <link rel="stylesheet" href="styles/audio-cosmos.css">
+</head>
+<body class="audio-cosmos-body">
+  <!-- Three.js 宇宙画布，作为全屏背景 -->
+  <canvas id="cosmosCanvas" aria-hidden="true"></canvas>
+
+  <!-- 顶部导航（简约） -->
+  <header class="ac-header" role="banner">
+    <nav class="ac-nav" aria-label="主导航">
+      <a href="#" class="ac-logo">Audio&nbsp;Cosmos</a>
+      <div class="ac-nav-right">
+        <span class="ac-nav-pill">音频驱动宇宙可视化实验</span>
+      </div>
+    </nav>
+  </header>
+
+  <main class="ac-main">
+    <!-- Hero 主视觉区域（遵循项目规则：Hero 组件） -->
+    <section class="ac-hero" id="hero" aria-labelledby="heroTitle">
+      <div class="ac-hero-left">
+        <div class="ac-hero-eyebrow">实时 · 可交互 · 沉浸式</div>
+        <h1 id="heroTitle" class="ac-hero-title">
+          让声音点亮一整个宇宙
+        </h1>
+        <p class="ac-hero-subtitle">
+          连接麦克风或上传音频，低频化作黑洞脉动，中频雕刻星云纹理，高频唤醒群星闪烁。
+          一切都是实时的，可调节的，可被录制与分享的。
+        </p>
+        <div class="ac-hero-actions" aria-label="音频输入方式选择">
+          <button type="button" class="ac-btn ac-btn-primary" id="btnUseMic">
+            🎙 使用麦克风
+          </button>
+          <label class="ac-btn ac-btn-ghost">
+            <input id="fileInputAudio" type="file" accept="audio/*" hidden>
+            ⬆ 上传音频文件
+          </label>
+        </div>
+        <p class="ac-hero-hint">
+          建议佩戴耳机体验。浏览器需要你授权麦克风 / 文件访问权限。
+        </p>
+        <div class="ac-hero-status" id="audioStatus" aria-live="polite">
+          当前音源：未连接
+        </div>
+      </div>
+
+      <!-- 参数面板 + 预设选择 -->
+      <aside class="ac-panel" aria-label="可视化参数调节">
+        <div class="ac-panel-section">
+          <h2 class="ac-panel-title">宇宙预设</h2>
+          <div class="ac-panel-row">
+            <label for="presetSelect" class="ac-field-label">视觉形态</label>
+            <select id="presetSelect" class="ac-select">
+              <option value="nebula">星云 · 呼吸的云团</option>
+              <option value="blackhole">黑洞 · 下落与撕裂</option>
+              <option value="supernova">超新星 · 爆发与冲击波</option>
+            </select>
+          </div>
+        </div>
+
+        <div class="ac-panel-section">
+          <h2 class="ac-panel-title">音频响应</h2>
+          <div class="ac-panel-row">
+            <label for="sensitivityRange" class="ac-field-label">灵敏度</label>
+            <div class="ac-slider-wrap">
+              <input type="range" id="sensitivityRange" min="0.3" max="2.0" step="0.1" value="1.0">
+              <span id="sensitivityValue" class="ac-slider-value">1.0×</span>
+            </div>
+          </div>
+          <div class="ac-panel-row ac-level-bars" aria-hidden="true">
+            <div class="ac-level">
+              <span class="ac-level-label">低频</span>
+              <div class="ac-level-bar"><div id="levelBass" class="ac-level-fill"></div></div>
+            </div>
+            <div class="ac-level">
+              <span class="ac-level-label">中频</span>
+              <div class="ac-level-bar"><div id="levelMid" class="ac-level-fill"></div></div>
+            </div>
+            <div class="ac-level">
+              <span class="ac-level-label">高频</span>
+              <div class="ac-level-bar"><div id="levelTreble" class="ac-level-fill"></div></div>
+            </div>
+          </div>
+        </div>
+
+        <div class="ac-panel-section">
+          <h2 class="ac-panel-title">录制与分享</h2>
+          <p class="ac-panel-desc">
+            录制当前宇宙的动态变化，生成 WebM 视频文件，用于分享或导入编辑软件。
+          </p>
+          <div class="ac-panel-row ac-record-row">
+            <button type="button" class="ac-btn ac-btn-secondary" id="btnStartRecord">
+              ⏺ 开始录制
+            </button>
+            <button type="button" class="ac-btn ac-btn-secondary ac-btn-ghost" id="btnStopRecord" disabled>
+              ⏹ 停止
+            </button>
+          </div>
+          <div class="ac-panel-row ac-record-row">
+            <button type="button" class="ac-btn ac-btn-ghost" id="btnDownloadRecord" disabled>
+              ⬇ 下载视频
+            </button>
+            <button type="button" class="ac-btn ac-btn-ghost" id="btnCopyLink" disabled>
+              🔗 复制临时链接
+            </button>
+          </div>
+          <div class="ac-record-status" id="recordStatus" aria-live="polite">
+            录制状态：未开始
+          </div>
+        </div>
+      </aside>
+    </section>
+
+    <!-- 底部简要说明 -->
+    <section class="ac-footer-note" aria-label="工作原理简介">
+      <div class="ac-footer-note-inner">
+        <h2 class="ac-footer-title">它是如何运作的？</h2>
+        <p class="ac-footer-text">
+          声音首先进入 Web Audio 管线，经过 FFT 拆分为多段频谱：低频、中频、高频。
+          这些数据会实时驱动宇宙场景中的雾化星云、轨道粒子、星空闪烁与冲击波。
+          不同预设使用不同的映射方式，你也可以在右侧调节灵敏度与响应强度。
+        </p>
+      </div>
+    </section>
+  </main>
+
+  <!-- 隐藏的音频元素（用于文件播放） -->
+  <audio id="audioElement" preload="auto" style="display:none"></audio>
+
+  <footer class="ac-footer" role="contentinfo">
+    <p>Audio Cosmos · 音频驱动宇宙可视化 · EXPERIMENT · COPYRIGHT © 2025–2026</p>
+  </footer>
+
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r150/three.min.js"></script>
+  <script src="js/audio-cosmos.js"></script>
+</body>
+</html>
+

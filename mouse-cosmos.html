@@ -1,0 +1,62 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Mouse Cosmos · 鼠标驱动宇宙实验</title>
+
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Syne:wght@400;600;800&family=Noto+Sans+SC:wght@300;400;600&display=swap" rel="stylesheet">
+
+  <link rel="stylesheet" href="styles/mouse-cosmos.css">
+</head>
+<body class="mc-body">
+  <!-- 3D 宇宙画布 -->
+  <canvas id="universe-canvas" aria-hidden="true"></canvas>
+
+  <!-- 顶部导航 + Hero 主视觉（遵循 Hero 规则） -->
+  <header class="mc-header" role="banner">
+    <nav class="mc-nav" aria-label="主导航">
+      <a href="#" class="mc-logo">Mouse&nbsp;Cosmos</a>
+      <div class="mc-nav-right">
+        <span class="mc-pill">鼠标驱动宇宙可视化实验</span>
+      </div>
+    </nav>
+
+    <section class="mc-hero" aria-labelledby="heroTitle">
+      <div class="mc-hero-eyebrow">无需音频 · 纯手势控制</div>
+      <h1 id="heroTitle" class="mc-hero-title">
+        用鼠标雕刻一整个宇宙
+      </h1>
+      <p class="mc-hero-subtitle">
+        拖拽旋转视角，滚轮拉近远景，点击触发小行星爆发，右键切换宇宙配色。
+        每一次移动都会重新塑造眼前的宇宙结构。
+      </p>
+      <div class="mc-hero-actions">
+        <div class="mc-hero-shortcut">
+          <span class="mc-dot"></span>
+          直接在画布中移动鼠标即可开始体验
+        </div>
+      </div>
+    </section>
+  </header>
+
+  <!-- 底部信息条：手势提示 + FPS -->
+  <div class="mc-bottom-bar" aria-live="polite">
+    <div id="gestureLabel" class="mc-gesture-label">
+      拖拽旋转 · 滚轮缩放 · 左键爆发 · 右键换肤
+    </div>
+    <div id="fpsLabel" class="mc-fps-label">FPS: --</div>
+  </div>
+
+  <footer class="mc-footer" role="contentinfo">
+    <p>Mouse Cosmos · 鼠标驱动宇宙实验 · 基于 Three.js + 物理粒子 · COPYRIGHT © 2025–2026</p>
+  </footer>
+
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
+  <script src="https://cdn.jsdelivr.net/npm/cannon-es@0.20.0/dist/cannon-es.js"></script>
+  <script src="js/universe-gesture.js"></script>
+</body>
+</html>
+
